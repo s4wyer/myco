@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block page_title %}{% if let Some(tag) = active_tag %}#{{ tag }} - Categories{% else %}Categories{% endif %} - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    {% if let Some(tag) = active_tag %}
+    <a href="/_/categories">Categories</a><span class="navi-sep">/</span><span>#{{ tag }}</span>
+    {% else %}
+    <span>Categories</span>
+    {% endif %}
+  </h1>
+</header>
+
+{% if let Some(tag) = active_tag %}
+  {% if pages.is_empty() %}
+  <p class="empty-note">No pages tagged #{{ tag }}.</p>
+  {% else %}
+  <ul class="page-list">
+    {% for p in pages %}
+    <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endif %}
+
+{% if categories.is_empty() %}
+<p class="empty-note">No #tags found.</p>
+{% else %}
+<section class="category-cloud">
+  {% if active_tag.is_some() %}
+  <h2>All categories</h2>
+  {% endif %}
+  <ul class="tag-list">
+    {% for cat in categories %}
+    <li>
+      <a href="{{ cat.url }}" class="tag-pill{% if active_tag.as_deref() == Some(cat.name.as_str()) %} active{% endif %}">
+        #{{ cat.name }} <span class="tag-count">{{ cat.count }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

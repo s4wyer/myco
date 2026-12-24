@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ title }} - shared</title>
+  <link rel="icon" type="image/svg+xml" href="/_/static/favicon.svg?v={{ asset_v }}">
+  <link rel="stylesheet" href="/_/static/style.css?v={{ asset_v }}">
+</head>
+<body class="shared-body">
+  <main class="main main-width shared-main">
+    <header class="navi-title">
+      <h1 class="navi-title-path"><span>{{ title }}</span></h1>
+    </header>
+
+    {% if let Some(media_html) = page_media_html %}
+      {{ media_html|safe }}
+    {% endif %}
+
+    {% if toc.len() >= 2 %}
+    <details class="toc">
+      <summary>Contents</summary>
+      <ul class="toc-list">
+        {% for item in toc %}
+        <li class="toc-level-{{ item.level }}">
+          <a href="#{{ item.id }}">{{ item.text }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {% if !is_empty_content %}
+    <article class="prose">
+      {{ content_html|safe }}
+    </article>
+    {% else if page_media_html.is_none() %}
+    <p class="empty-note">Empty page.</p>
+    {% endif %}
+
+    <footer class="hypha-bottom">
+      <ul class="hypha-info">
+        <li>Shared read-only</li>
+        {% if expires_label != "Never" %}
+        <li>expires {{ expires_label }}</li>
+        {% endif %}
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>

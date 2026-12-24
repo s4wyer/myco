@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block page_title %}Search{% if !query.is_empty() %}: {{ query }}{% endif %} - myco{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">Search</h1>
+</header>
+
+<form class="search-page-form" action="/_/search" method="get">
+  <input
+    type="search"
+    name="q"
+    value="{{ query }}"
+    placeholder="Search"
+    autofocus
+  >
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if !query.is_empty() %}
+<p class="search-meta">{{ hits.len() }} result{% if hits.len() != 1 %}s{% endif %} for "{{ query }}"</p>
+
+{% if hits.is_empty() %}
+<p class="empty-note">No results.</p>
+{% else %}
+<ul class="search-results">
+  {% for hit in hits %}
+  <li>
+    <a class="result-title" href="{{ hit.url }}">{{ hit.title }}</a>
+    {% if !hit.snippet_html.is_empty() %}
+    <p class="result-snippet">{{ hit.snippet_html|safe }}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+{% endblock %}

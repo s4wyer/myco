@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block page_title %}Shared links - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path"><span>Shared links</span></h1>
+</header>
+
+{% if let Some(err) = error %}
+<p class="notice error" role="alert">{{ err }}</p>
+{% endif %}
+
+<section class="topbar-section">
+  <h2>Create share link</h2>
+  <form class="topbar-add-form" method="post" action="/_/shared">
+    <input
+      type="text"
+      name="page"
+      list="share-page-suggestions"
+      placeholder="Page path (e.g. notes/guide or /)"
+      required
+    >
+    <datalist id="share-page-suggestions">
+      {% for p in all_pages %}
+      <option value="{{ p.url }}">{{ p.title }}</option>
+      {% endfor %}
+    </datalist>
+    <select name="ttl" aria-label="Expiration">
+      <option value="">No expiry</option>
+      <option value="24h">24 hours</option>
+      <option value="7d">7 days</option>
+      <option value="30d">30 days</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Create</button>
+  </form>
+</section>
+
+<section class="topbar-section">
+  <h2>Active links ({{ shares.len() }})</h2>
+  {% if shares.is_empty() %}
+  <p class="empty-note">No active share links.</p>
+  {% else %}
+  <ul class="share-list">
+    {% for s in shares %}
+    <li class="share-item">
+      <div class="share-item-main">
+        <a href="{{ s.page_url }}" class="share-page-name">{{ s.page_title }}</a>
+        <a href="{{ s.share_path }}" class="share-path">{{ s.share_path }}</a>
+        <span class="share-meta"><time title="{{ s.created_utc }}">{{ s.created_rel }}</time> · expires {{ s.expires_label }}</span>
+      </div>
+      <div class="share-item-actions">
+        <button type="button" class="btn-link copy-share-btn" data-share-path="{{ s.share_path }}">Copy</button>
+        <form method="post" action="/_/share/revoke" data-confirm="Revoke this share link?">
+          <input type="hidden" name="token" value="{{ s.token }}">
+          <input type="hidden" name="return_to" value="/_/shared">
+          <button type="submit" class="btn-link danger-link">Revoke</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

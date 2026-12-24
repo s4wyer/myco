@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block page_title %}History: {{ title }} - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    <span>History:</span>
+    {% if breadcrumbs.len() <= 1 %}
+    <a href="/">Home</a>
+    {% else %}
+    {% for crumb in breadcrumbs %}{% if !loop.first %}{% if loop.index > 2 %}<span class="navi-sep">/</span>{% endif %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% endif %}{% endfor %}
+    {% endif %}
+  </h1>
+  <div class="page-controls">
+    <a class="btn" href="/_/history">All history</a>
+    <a class="btn" href="{{ page_url }}">Back to page</a>
+  </div>
+</header>
+
+{% if !git_enabled %}
+<p class="empty-note">Git not initialized.</p>
+{% else %}
+  {% if let Some(sel) = selected_commit %}
+  <section class="diff-section">
+    <div class="diff-header">
+      <code>{{ sel.short_hash }}</code>
+      <strong>{{ sel.subject }}</strong>
+      <time class="recent-time" title="{{ sel.timestamp_utc }}">{{ sel.timestamp_rel }}</time>
+      <div class="rev-tabs">
+        <a class="btn{% if view_mode == "diff" %} btn-primary{% endif %}" href="{{ history_base_url }}?rev={{ sel.hash }}&amp;view=diff">Diff</a>
+        <a class="btn{% if view_mode == "render" %} btn-primary{% endif %}" href="{{ history_base_url }}?rev={{ sel.hash }}&amp;view=render">Rendered</a>
+        <a class="btn{% if view_mode == "raw" %} btn-primary{% endif %}" href="{{ history_base_url }}?rev={{ sel.hash }}&amp;view=raw">Raw</a>
+        <a class="btn" href="{{ edit_base_url }}?rev={{ sel.hash }}">Load in editor</a>
+      </div>
+    </div>
+
+    {% if view_mode == "render" %}
+      {% if let Some(html) = rendered_html %}
+      <article class="prose rev-rendered">{{ html|safe }}</article>
+      {% else %}
+      <p class="empty-note">Revision content unavailable.</p>
+      {% endif %}
+    {% else if view_mode == "raw" %}
+      {% if let Some(raw) = raw_source %}
+      <pre class="diff-view">{{ raw }}</pre>
+      {% else %}
+      <p class="empty-note">Revision content unavailable.</p>
+      {% endif %}
+    {% else %}
+      {% if diff_lines.is_empty() %}
+      <p class="empty-note">No diff.</p>
+      {% else %}
+      <pre class="diff-view">{% for line in diff_lines %}<span class="diff-line diff-{{ line.kind }}">{{ line.text }}
+</span>{% endfor %}</pre>
+      {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if commits.is_empty() %}
+  <p class="empty-note">No commits.</p>
+  {% else %}
+  <ul class="history-list">
+    {% for c in commits %}
+    <li>
+      <a class="commit-hash" href="{{ history_base_url }}?rev={{ c.hash }}"><code>{{ c.short_hash }}</code></a>
+      <span class="commit-subject">{{ c.subject }}</span>
+      <span class="commit-actions">
+        <a href="{{ history_base_url }}?rev={{ c.hash }}&amp;view=render">view</a>
+      </span>
+      <time class="recent-time" title="{{ c.timestamp_utc }}">{{ c.timestamp_rel }}</time>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endif %}
+{% endblock %}

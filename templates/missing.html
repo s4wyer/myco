@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ title }} - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    {% for crumb in breadcrumbs %}{% if !loop.first %}{% if loop.index > 2 %}<span class="navi-sep">/</span>{% endif %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% endif %}{% endfor %}{% if breadcrumbs.len() <= 1 %}<a href="/">Home</a>{% endif %}
+  </h1>
+  <div class="page-controls">
+    <a class="btn" href="{{ edit_url }}">{% if page_media_html.is_some() %}Add notes{% else %}Create page{% endif %}</a>
+  </div>
+</header>
+
+{% if let Some(media_html) = page_media_html %}
+{{ media_html|safe }}
+{% endif %}
+
+{% if children.is_empty() && page_media_html.is_none() %}
+<p class="empty-note">Page does not exist.</p>
+{% endif %}
+
+{% include "_relations.html" %}
+{% endblock %}

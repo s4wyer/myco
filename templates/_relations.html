@@ -1,0 +1,27 @@
+{% if !children.is_empty() || !backlinks.is_empty() %}
+<div class="page-relations{% if !children.is_empty() && !backlinks.is_empty() %} page-relations-two-col{% endif %}">
+  {% if !children.is_empty() %}
+  <section class="subpages" aria-label="Subpages">
+    <h2>Subpages</h2>
+    <ul class="subpage-list">
+      {% for child in children %}
+      <li>
+        <a href="{{ child.url }}" class="{% if !child.exists %}stub{% endif %}">{{ child.name }}</a>{% if child.has_children %}<span class="folder-mark" aria-hidden="true">/</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if !backlinks.is_empty() %}
+  <section class="backlinks" aria-label="Links here">
+    <h2>Links here</h2>
+    <ul class="backlink-list">
+      {% for bl in backlinks %}
+      <li><a href="{{ bl.url }}">{{ bl.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endif %}

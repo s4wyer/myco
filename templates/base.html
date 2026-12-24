@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}myco{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/_/static/favicon.svg?v={{ nav.asset_v() }}">
+  <link rel="stylesheet" href="/_/static/style.css?v={{ nav.asset_v() }}">
+</head>
+<body{% if let Some(url) = nav.edit_shortcut_url %} data-edit-url="{{ url }}"{% endif %}>
+  <header class="site-header">
+    <nav class="top-bar" aria-label="Primary">
+      <div class="top-bar-row">
+        <a class="brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="5" y="2" width="3" height="1" fill="#f7eea8"/>
+            <rect x="3" y="3" width="2" height="1" fill="#f7eea8"/>
+            <rect x="5" y="3" width="4" height="1" fill="#efe288"/>
+            <rect x="9" y="3" width="1" height="1" fill="#e8af6e"/>
+            <rect x="2" y="4" width="2" height="1" fill="#f7eea8"/>
+            <rect x="4" y="4" width="5" height="1" fill="#efe288"/>
+            <rect x="9" y="4" width="2" height="1" fill="#e8af6e"/>
+            <rect x="2" y="5" width="6" height="1" fill="#efe288"/>
+            <rect x="8" y="5" width="3" height="1" fill="#e8af6e"/>
+            <rect x="3" y="6" width="7" height="1" fill="#b87e42"/>
+            <rect x="5" y="7" width="2" height="1" fill="#c4bba9"/>
+            <rect x="7" y="7" width="1" height="1" fill="#9c9381"/>
+            <rect x="5" y="8" width="2" height="4" fill="#e6e0d2"/>
+            <rect x="7" y="8" width="1" height="5" fill="#b3aa98"/>
+            <rect x="4" y="12" width="3" height="1" fill="#e6e0d2"/>
+            <rect x="11" y="8" width="1" height="1" fill="#f7eea8"/>
+            <rect x="12" y="8" width="1" height="1" fill="#efe288"/>
+            <rect x="13" y="8" width="1" height="1" fill="#e8af6e"/>
+            <rect x="10" y="9" width="1" height="1" fill="#f7eea8"/>
+            <rect x="11" y="9" width="3" height="1" fill="#efe288"/>
+            <rect x="14" y="9" width="1" height="1" fill="#e8af6e"/>
+            <rect x="11" y="10" width="3" height="1" fill="#b87e42"/>
+            <rect x="12" y="11" width="1" height="2" fill="#e6e0d2"/>
+            <rect x="13" y="11" width="1" height="2" fill="#b3aa98"/>
+            <rect x="3" y="13" width="1" height="1" fill="#4e5d41"/>
+            <rect x="4" y="13" width="1" height="1" fill="#6e8258"/>
+            <rect x="5" y="13" width="2" height="1" fill="#d6cfc0"/>
+            <rect x="7" y="13" width="1" height="1" fill="#6e8258"/>
+            <rect x="8" y="13" width="3" height="1" fill="#4e5d41"/>
+            <rect x="11" y="13" width="1" height="1" fill="#6e8258"/>
+            <rect x="12" y="13" width="1" height="1" fill="#d6cfc0"/>
+            <rect x="13" y="13" width="1" height="1" fill="#6e8258"/>
+            <rect x="4" y="14" width="9" height="1" fill="#424d38"/>
+            <rect class="spore spore-1" x="12" y="4" width="1" height="1" fill="#efe288"/>
+            <rect class="spore spore-2" x="14" y="2" width="1" height="1" fill="#f7eea8"/>
+            <rect class="spore spore-3" x="1" y="7" width="1" height="1" fill="#e8af6e"/>
+          </svg>
+          <span>myco</span>
+        </a>
+        <form class="search-form" action="/_/search" method="get" role="search">
+          <input
+            id="search-input"
+            type="search"
+            name="q"
+            value="{{ nav.search_query }}"
+            placeholder="Search"
+            aria-label="Search wiki"
+          >
+        </form>
+        <div class="top-bar-right">
+          <a class="top-bar-action" href="/_/new" title="Create a new page">New page</a>
+          {% if nav.auth_enabled %}
+          <form class="logout-form" action="/_/logout" method="post">
+            <button type="submit" class="top-bar-action">Log out</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% if !nav.topbar_links.is_empty() %}
+      <ul class="top-bar-links">
+        {% for item in nav.topbar_links.iter() %}
+        <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </nav>
+  </header>
+
+  <aside class="sidebar layout-card" aria-label="Wiki pages">
+    <h2 class="layout-card-title"><a href="/">Pages</a></h2>
+    <div class="layout-card-body">
+      <form class="new-page-form" action="/_/new" method="get">
+        {% if !nav.current_page.is_empty() %}
+        <input type="hidden" name="parent" value="{{ nav.current_page }}">
+        {% endif %}
+        <input
+          id="new-page-input"
+          type="text"
+          name="path"
+          placeholder="{% if nav.current_page.is_empty() %}New page…{% else %}New subpage…{% endif %}"
+          aria-label="{% if nav.current_page.is_empty() %}Create new page path{% else %}Create new subpage under {{ nav.current_page }}{% endif %}"
+        >
+      </form>
+      <nav class="tree-nav">
+        {{ nav.render_tree_html()|safe }}
+      </nav>
+    </div>
+  </aside>
+
+  <main class="main main-width">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-colophon">
+    <span class="site-render-time">{{ nav.render_time() }}</span>
+    <span>myco - sprouted from <a href="https://mycorrhiza.wiki" rel="noopener">mycorrhiza</a></span>
+  </footer>
+
+  <dialog id="shortcuts-dialog" class="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <div class="shortcuts-header">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <button type="button" id="shortcuts-close" class="btn-link" aria-label="Close">×</button>
+    </div>
+    <dl class="shortcuts-list">
+      <div><dt><kbd>?</kbd></dt><dd>Toggle this shortcuts menu</dd></div>
+      <div><dt><kbd>e</kbd></dt><dd>Edit current page</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Focus search</dd></div>
+      <div><dt><kbd>n</kbd></dt><dd>Focus new page input</dd></div>
+      <div><dt><kbd>t</kbd></dt><dd>Open today's daily note</dd></div>
+      <div><dt><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>⌘</kbd><kbd>S</kbd></dt><dd>Save while editing</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close menu or unfocus input</dd></div>
+    </dl>
+  </dialog>
+
+  <script type="speculationrules">
+    {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/_/*"}}]},"eagerness":"moderate"}]}
+  </script>
+  <script src="/_/static/app.js?v={{ nav.asset_v() }}" defer></script>
+</body>
+</html>

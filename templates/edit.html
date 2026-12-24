@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block page_title %}{% if exists %}Edit{% else %}Create{% endif %} {{ title }} - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    <span>{% if exists %}Edit{% else %}Create{% endif %}:</span>
+    {% if breadcrumbs.len() <= 1 %}
+    <a href="/">Home</a>
+    {% else %}
+    {% for crumb in breadcrumbs %}{% if !loop.first %}{% if loop.index > 2 %}<span class="navi-sep">/</span>{% endif %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% endif %}{% endfor %}
+    {% endif %}
+  </h1>
+</header>
+
+{% if let Some(rev) = restored_rev %}
+<p class="notice info" role="status">Loaded revision <code>{{ rev }}</code>.</p>
+{% endif %}
+
+{% if let Some(disk_content) = conflict_disk_content %}
+<section class="conflict-box" role="alert">
+  <p><strong>Edit conflict:</strong> file changed on disk.</p>
+  <details>
+    <summary>Current version on disk</summary>
+    <pre class="conflict-disk">{{ disk_content }}</pre>
+  </details>
+</section>
+{% endif %}
+
+<form id="edit-form" class="edit-form" method="post" action="{{ save_url }}">
+  <input type="hidden" name="expected_version" value="{{ expected_version }}">
+  <textarea
+    id="editor"
+    name="content"
+    rows="24"
+    data-upload-url="{{ upload_url }}"
+    data-expected-version="{{ expected_version }}"
+    {% if conflict_disk_content.is_some() || restored_rev.is_some() %}data-skip-draft-restore="1"{% endif %}
+    autofocus
+  >{{ content }}</textarea>
+
+  <div class="editor-bar">
+    <div class="editor-actions">
+      {% if conflict_disk_content.is_some() %}
+      <button type="submit" name="force_save" value="1" class="btn btn-danger">Force overwrite</button>
+      {% else %}
+      <button type="submit" class="btn btn-primary">Save</button>
+      {% endif %}
+      <button type="button" id="revert-btn" class="btn" hidden disabled>Revert</button>
+      <a class="btn" href="{{ cancel_url }}">Cancel</a>
+    </div>
+
+    <div class="editor-attach">
+      <label class="btn attach-label">
+        Attach file
+        <input id="attach-file" type="file" multiple data-upload-url="{{ upload_url }}" hidden>
+      </label>
+      <span id="upload-status" class="upload-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</form>
+{% endblock %}

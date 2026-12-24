@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block page_title %}Top Bar - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    <span>Top bar</span>
+  </h1>
+  {% if is_custom %}
+  <div class="page-controls">
+    <form method="post" action="/_/topbar">
+      <input type="hidden" name="action" value="reset">
+      <button type="submit" class="btn">Reset defaults</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+{% if let Some(err) = error %}
+<p class="notice error" role="alert">{{ err }}</p>
+{% endif %}
+
+<section class="topbar-section">
+  <h2>Current links</h2>
+  {% if links.is_empty() %}
+  <p class="empty-note">Top bar is empty.</p>
+  {% else %}
+  <ul class="topbar-manage-list">
+    {% for item in links %}
+    <li>
+      <span class="topbar-item-label">
+        <a href="{{ item.url }}">{{ item.label }}</a>
+        <code class="topbar-item-url">{{ item.url }}</code>
+      </span>
+      <span class="topbar-item-actions">
+        <form method="post" action="/_/topbar">
+          <input type="hidden" name="action" value="up">
+          <input type="hidden" name="index" value="{{ loop.index0 }}">
+          <button type="submit" class="btn" title="Move up"{% if loop.first %} disabled{% endif %}>↑</button>
+        </form>
+        <form method="post" action="/_/topbar">
+          <input type="hidden" name="action" value="down">
+          <input type="hidden" name="index" value="{{ loop.index0 }}">
+          <button type="submit" class="btn" title="Move down"{% if loop.last %} disabled{% endif %}>↓</button>
+        </form>
+        <form method="post" action="/_/topbar">
+          <input type="hidden" name="action" value="remove">
+          <input type="hidden" name="index" value="{{ loop.index0 }}">
+          <button type="submit" class="btn btn-danger" title="Remove">×</button>
+        </form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="topbar-section">
+  <h2>Add link</h2>
+  <form class="topbar-add-form" method="post" action="/_/topbar">
+    <input type="hidden" name="action" value="add">
+    <input
+      type="text"
+      name="target"
+      list="topbar-suggestions"
+      placeholder="Path or /_/route"
+      required
+    >
+    <input
+      type="text"
+      name="label"
+      placeholder="Label (optional)"
+    >
+    <button type="submit" class="btn">Add</button>
+  </form>
+
+  <datalist id="topbar-suggestions">
+    {% for s in suggestions %}
+    <option value="{{ s.url }}">{{ s.label }}</option>
+    {% endfor %}
+  </datalist>
+</section>
+
+{% if !quick_add.is_empty() %}
+<section class="topbar-section">
+  <h2>Quick add</h2>
+  <div class="topbar-quick-list">
+    {% for cand in quick_add %}
+    <form method="post" action="/_/topbar">
+      <input type="hidden" name="action" value="add">
+      <input type="hidden" name="target" value="{{ cand.url }}">
+      <input type="hidden" name="label" value="{{ cand.label }}">
+      <button type="submit" class="btn">+ {{ cand.label }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="topbar-section">
+  <details>
+    <summary class="btn">Edit raw config</summary>
+    <form class="topbar-raw-form" method="post" action="/_/topbar">
+      <input type="hidden" name="action" value="save_raw">
+      <textarea name="raw" rows="8">{{ raw_text }}</textarea>
+      <div>
+        <button type="submit" class="btn">Save raw</button>
+      </div>
+    </form>
+  </details>
+</section>
+{% endblock %}

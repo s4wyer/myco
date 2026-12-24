@@ -1,0 +1,39 @@
+@media print {
+  html {
+    color-scheme: light;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .site-header,
+  .site-colophon,
+  .sidebar,
+  .page-controls,
+  .page-relations,
+  .subpages,
+  .backlinks,
+  .prevnext,
+  .hypha-bottom,
+  .toc,
+  .heading-anchor,
+  .codeblock-copy {
+    display: none;
+  }
+
+  body {
+    display: block;
+  }
+
+  .main {
+    border-radius: 0;
+    padding: 0;
+    width: auto;
+    max-width: none;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .prose {
+    font-family: Georgia, serif;
+  }
+}

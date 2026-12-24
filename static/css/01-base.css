@@ -1,0 +1,92 @@
+:root {
+  --canvas: #222222;
+  --surface: #323232;
+  --surface-hover: #3e3e3e;
+  --control: #424242;
+  --control-hover: #4e4e4e;
+  --hairline: #444444;
+  --text: #dddddd;
+  --text-muted: #999999;
+  --link: #efe288;
+  --link-hover: #f7eea8;
+  --link-visited: #e8af6e;
+  --missing: #e05555;
+  --ambiguous: #e0a050;
+  --danger: #ff7b7b;
+  --danger-bg: #5a2a2a;
+  --danger-hover: #6e3333;
+  --diff-add-bg: #263b2a;
+  --diff-add-fg: #6fe07c;
+  --diff-del-bg: #452626;
+  --diff-del-fg: #f08a8a;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: Menlo, "PT Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --sidebar-w: 240px;
+  --main-w: 800px;
+  --grid-gap: 0.75rem;
+  --shell-w: calc(var(--sidebar-w) * 2 + var(--grid-gap) * 2 + var(--main-w));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(239, 226, 136, 0.28);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--link);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 1px solid var(--link);
+  outline-offset: 0;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  row-gap: 0.65rem;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+input,
+button,
+textarea,
+kbd {
+  font: inherit;
+  color: inherit;
+}

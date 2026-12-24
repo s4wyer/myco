@@ -1,0 +1,207 @@
+.shortcuts-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.shortcuts-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.shortcuts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.shortcuts-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.shortcuts-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.shortcuts-list>div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shortcuts-list dt {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.shortcuts-list dd {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  background: var(--control);
+  border-radius: 0.2rem;
+  color: var(--text);
+}
+
+.page-tags,
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.65rem;
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+}
+
+.tag-pill,
+.tag-pill:visited,
+.tag-link,
+.tag-link:visited {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.tag-pill:hover,
+.tag-pill.active,
+.tag-link:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tag-count {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.wikilink_failed-interwiki):not(.iw-has-favicon))::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.26em;
+  vertical-align: -0.14em;
+  background: url("/_/static/icon/http-proto.svg") center / contain no-repeat;
+  opacity: 0.85;
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.iw-has-favicon))[href^="mailto:"]::before {
+  background-image: url("/_/static/icon/mailto-proto.svg");
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.iw-has-favicon))[href^="tel:"]::before {
+  background-image: url("/_/static/icon/tel-proto.svg");
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.iw-has-favicon)):is([href^="gopher://" i], [href*="gopher.floodgap.com" i], [href^="https://portal.mozz.us/gopher" i], [href^="http://portal.mozz.us/gopher" i])::before {
+  background-image: url("/_/static/icon/gopher-proto.svg");
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.iw-has-favicon)):is([href^="gemini://" i], [href^="https://portal.mozz.us/gemini" i], [href^="http://portal.mozz.us/gemini" i], [href^="https://proxy.vulpes.one" i], [href^="http://proxy.vulpes.one" i], [href^="https://fuwn.net/proxy" i], [href^="http://fuwn.net/proxy" i])::before {
+  background-image: url("/_/static/icon/gemini-proto.svg");
+}
+
+:is(a.wikilink_external, a.wikilink_interwiki:not(.iw-has-favicon)):hover::before {
+  opacity: 1;
+}
+
+.interwiki-favicon {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.26em;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05) brightness(1.1);
+  opacity: 0.82;
+  transition: filter 0.12s ease, opacity 0.12s ease;
+}
+
+a.wikilink_interwiki:hover .interwiki-favicon {
+  filter: grayscale(0);
+  opacity: 1;
+}
+
+.wikilink_failed-interwiki {
+  background: rgba(224, 85, 85, 0.22);
+  color: var(--missing);
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.2rem;
+}
+
+.rocket-desc {
+  color: var(--text-muted);
+  font-size: 0.92em;
+  margin-left: 0.25rem;
+}
+
+.shared-internal-link {
+  color: var(--text);
+}
+
+.todo-toggle-form {
+  position: absolute;
+  left: -1.45rem;
+  top: 0;
+  height: 1.62em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.todo-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--text-muted);
+  border-radius: 0.15rem;
+  background: var(--canvas);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.todo-checkbox:hover {
+  border-color: var(--link);
+}
+
+.todo-checkbox[aria-checked="true"] {
+  background: var(--control-hover);
+  border-color: var(--link);
+}
+
+.todo-checkbox[aria-checked="true"]::after {
+  content: "✓";
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--link);
+}

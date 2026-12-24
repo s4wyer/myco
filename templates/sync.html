@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block page_title %}Git sync - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path"><span>Git sync</span></h1>
+</header>
+
+{% if let Some(msg) = notice %}
+<p class="notice{% if is_error %} error{% endif %}" role="status">{{ msg }}</p>
+{% endif %}
+
+{% if !status.enabled %}
+<p class="empty-note">Git is not initialized in this wiki directory.</p>
+{% else %}
+<dl class="sync-meta">
+  <div><dt>Branch</dt><dd><code>{{ status.branch }}</code></dd></div>
+  <div>
+    <dt>Auto-sync remote</dt>
+    <dd>{% if let Some(r) = status.configured_remote %}<code>{{ r }}</code>{% else %}off (manual only){% endif %}</dd>
+  </div>
+  <div>
+    <dt>Periodic interval</dt>
+    <dd>{% if status.sync_interval_secs > 0 %}{{ status.sync_interval_secs }}s{% else %}off{% endif %}</dd>
+  </div>
+  <div>
+    <dt>Remotes</dt>
+    <dd>{% if status.remotes.is_empty() %}none{% else %}{{ status.remotes.join(", ") }}{% endif %}</dd>
+  </div>
+  {% if let Some(ts_rel) = status.last_sync_rel %}
+  <div>
+    <dt>Last sync</dt>
+    <dd>
+      {% if status.last_ok == Some(true) %}ok{% else if status.last_ok == Some(false) %}error{% endif %}
+      ({% if let Some(ts_utc) = status.last_sync_utc %}<time title="{{ ts_utc }}">{{ ts_rel }}</time>{% else %}{{ ts_rel }}{% endif %})
+      {% if let Some(m) = status.last_message %}: <code>{{ m }}</code>{% endif %}
+    </dd>
+  </div>
+  {% endif %}
+</dl>
+
+{% if status.remotes.is_empty() %}
+<p class="empty-note">Add a git remote in the wiki directory (e.g. <code>git remote add origin &lt;url&gt;</code>) to sync.</p>
+{% else %}
+<form class="sync-form" method="post" action="/_/sync">
+  <label for="sync-remote">Remote</label>
+  <select id="sync-remote" name="remote">
+    {% for r in status.remotes %}
+    <option value="{{ r }}"{% if status.effective_remote.as_deref() == Some(r.as_str()) %} selected{% endif %}>{{ r }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Pull &amp; push now</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

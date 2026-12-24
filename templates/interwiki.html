@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block page_title %}Interwiki - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+	<h1 class="navi-title-path"><span>Interwiki prefixes</span></h1>
+	<div class="page-controls">
+		{% if has_custom %}
+		<form method="post" action="/_/interwiki" data-confirm="Reset all custom interwiki overrides?">
+			<input type="hidden" name="action" value="reset">
+			<button type="submit" class="btn">Reset custom</button>
+		</form>
+		{% endif %}
+	</div>
+</header>
+
+{% if let Some(err) = error %}
+<p class="notice error" role="alert">{{ err }}</p>
+{% endif %}
+
+<p class="hint-line">Use <code>[[prefix&gt;target]]</code>, <code>[[prefix&gt;target|label]]</code>, or <code>=&gt; prefix&gt;target</code>. Templates support <code>{NAME}</code>
+	(raw) and <code>{URL}</code>
+	(percent-encoded).</p>
+
+<section class="topbar-section">
+	<h2>Add or override prefix</h2>
+	<form class="topbar-add-form" method="post" action="/_/interwiki">
+		<input type="hidden" name="action" value="add">
+		<input type="text" name="prefix" placeholder="prefix (e.g. gh)" required>
+		<input type="url" name="template" placeholder="https://example.com/{NAME}" required>
+		<button type="submit" class="btn btn-primary">Save</button>
+	</form>
+</section>
+
+<section class="topbar-section">
+	<h2>Active prefixes ({{ entries.len() }})</h2>
+	<table class="data-table">
+		<thead>
+			<tr>
+				<th>Prefix</th>
+				<th>URL template</th>
+				<th>Source</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for e in entries %}
+			<tr>
+				<td><code>{{ e.prefix }}&gt;</code></td>
+				<td><code>{{ e.template }}</code></td>
+				<td>{% if e.is_custom %}custom{% else %}built-in{% endif %}</td>
+				<td class="table-actions">
+					{% if e.is_custom %}
+					<form method="post" action="/_/interwiki">
+						<input type="hidden" name="action" value="remove">
+						<input type="hidden" name="prefix" value="{{ e.prefix }}">
+						<button type="submit" class="btn-link danger-link" title="Remove override">×</button>
+					</form>
+					{% endif %}
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</section>
+
+<details class="topbar-raw">
+	<summary>Edit raw config</summary>
+	<form method="post" action="/_/interwiki">
+		<input type="hidden" name="action" value="save_raw">
+		<textarea name="raw" rows="8" spellcheck="false" placeholder="prefix | https://example.com/{NAME}">{{ raw_custom }}</textarea>
+		<button type="submit" class="btn">Save raw</button>
+	</form>
+</details>
+{% endblock %}

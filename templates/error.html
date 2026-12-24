@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block page_title %}Error {{ status_code }} - myco{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">Error {{ status_code }}</h1>
+</header>
+<p class="notice error" role="alert">{{ message }}</p>
+<p><a href="/">Back to Home</a></p>
+{% endblock %}

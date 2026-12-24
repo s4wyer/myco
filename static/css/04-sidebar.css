@@ -1,0 +1,81 @@
+.new-page-form {
+  margin: 0 0 0.5rem;
+}
+
+.tree-list {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.tree-nav>.tree-list {
+  padding-left: 0;
+}
+
+.tree-item {
+  margin: 0;
+}
+
+.tree-item>.tree-link {
+  display: inline-block;
+  margin-left: 1.15rem;
+}
+
+:is(.tree-folder, .page-manage)>summary {
+  list-style: none;
+}
+
+:is(.tree-folder, .page-manage)>summary::-webkit-details-marker {
+  display: none;
+}
+
+.tree-folder>summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+}
+
+.tree-folder>summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.15rem;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.tree-folder[open]>summary::before {
+  content: "▾";
+}
+
+.tree-link,
+.tree-link:visited {
+  display: inline-block;
+  padding: 0.14rem 0.25rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.tree-link:hover {
+  background: var(--control);
+  color: var(--link);
+  text-decoration: none;
+}
+
+.tree-link.current,
+.tree-link.current:visited {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.tree-link.stub,
+.tree-link.stub:visited {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.tree-empty {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin: 0.25rem 0;
+}

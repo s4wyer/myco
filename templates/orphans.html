@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block page_title %}Orphaned Pages - myco{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">Orphaned Pages ({{ orphans.len() }})</h1>
+</header>
+
+{% let subnav = "orphans" %}{% include "_subnav.html" %}
+
+{% if orphans.is_empty() %}
+<p class="empty-note">None.</p>
+{% else %}
+<ul class="index-list">
+  {% for p in orphans %}
+  <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block page_title %}History - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path"><span>Wiki history</span></h1>
+</header>
+
+{% if !git_enabled %}
+<p class="empty-note">Git not initialized.</p>
+{% else %}
+  {% if let Some(sel) = selected_commit %}
+  <section class="diff-section">
+    <div class="diff-header">
+      <code>{{ sel.short_hash }}</code>
+      <strong>{{ sel.subject }}</strong>
+      <time class="recent-time" title="{{ sel.timestamp_utc }}">{{ sel.timestamp_rel }}</time>
+    </div>
+    {% if !selected_files.is_empty() %}
+    <ul class="commit-files-bar">
+      {% for f in selected_files %}
+      <li>
+        {% if let Some(purl) = f.page_url %}
+        <a href="{{ purl }}">{{ f.label }}</a>
+        {% if let Some(rurl) = f.render_rev_url %}
+        (<a href="{{ rurl }}">view revision</a>)
+        {% endif %}
+        {% else %}
+        <span>{{ f.label }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if diff_lines.is_empty() %}
+    <p class="empty-note">No diff.</p>
+    {% else %}
+    <pre class="diff-view">{% for line in diff_lines %}<span class="diff-line diff-{{ line.kind }}">{{ line.text }}
+</span>{% endfor %}</pre>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if commits.is_empty() %}
+  <p class="empty-note">No commits.</p>
+  {% else %}
+  <ul class="history-list">
+    {% for c in commits %}
+    <li class="history-global-item">
+      <div class="history-global-row">
+        <a class="commit-hash" href="/_/history?rev={{ c.info.hash }}"><code>{{ c.info.short_hash }}</code></a>
+        <span class="commit-subject">{{ c.info.subject }}</span>
+        <time class="recent-time" title="{{ c.info.timestamp_utc }}">{{ c.info.timestamp_rel }}</time>
+      </div>
+      {% if !c.files.is_empty() %}
+      <div class="commit-files">
+        {% for f in c.files %}{% if !loop.first %}, {% endif %}{% if let Some(rurl) = f.render_rev_url %}<a href="{{ rurl }}">{{ f.label }}</a>{% else %}<span>{{ f.label }}</span>{% endif %}{% endfor %}
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endif %}
+{% endblock %}

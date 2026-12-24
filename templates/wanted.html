@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block page_title %}Wanted Pages - myco{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">Wanted Pages ({{ wanted.len() }})</h1>
+</header>
+
+{% let subnav = "wanted" %}{% include "_subnav.html" %}
+
+{% if wanted.is_empty() %}
+<p class="empty-note">None.</p>
+{% else %}
+<ul class="wanted-list">
+  {% for item in wanted %}
+  <li>
+    <a href="{{ item.url }}" class="wikilink missing">{{ item.target_path }}</a>
+    <span class="wanted-sources">
+      ({% for src in item.sources %}{% if !loop.first %}, {% endif %}<a href="{{ src.url }}">{{ src.title }}</a>{% endfor %})
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

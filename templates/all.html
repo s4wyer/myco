@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block page_title %}All Pages - myco{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">All Pages ({{ pages.len() }})</h1>
+</header>
+
+{% let subnav = "all" %}{% include "_subnav.html" %}
+
+{% if pages.is_empty() %}
+<p class="empty-note">No pages.</p>
+{% else %}
+<ul class="index-list">
+  {% for p in pages %}
+  <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

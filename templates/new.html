@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block page_title %}New page - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path"><span>New page</span></h1>
+</header>
+
+{% if let Some(err) = error %}
+<p class="notice error" role="alert">{{ err }}</p>
+{% endif %}
+
+<form class="topbar-add-form" action="/_/new" method="get">
+  <input
+    type="text"
+    name="path"
+    value="{{ initial_path }}"
+    placeholder="Page path (e.g. notes/ideas)"
+    aria-label="New page path"
+    required
+    autofocus
+  >
+  <button type="submit" class="btn btn-primary">Create</button>
+</form>
+{% endblock %}

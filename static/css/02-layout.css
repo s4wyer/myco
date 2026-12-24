@@ -1,0 +1,95 @@
+.main-width {
+  width: 100%;
+  max-width: var(--main-w);
+  margin: 0 auto;
+}
+
+.site-header {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  background: var(--surface);
+}
+
+.main {
+  align-self: start;
+  background: var(--surface);
+  border-radius: 0.25rem;
+  padding: 1rem 2rem 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.layout-card {
+  font-size: 0.9rem;
+}
+
+.layout-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  padding: 0.2rem 0 0.4rem;
+  color: var(--text-muted);
+}
+
+.layout-card-title a,
+.layout-card-title a:visited {
+  color: var(--text-muted);
+}
+
+.layout-card-title a:hover {
+  color: var(--text);
+}
+
+.layout-card-body {
+  padding: 0 0 0.5rem;
+}
+
+@media screen and (max-width: 800px) {
+  .main {
+    border-radius: 0;
+    padding: 0.75rem 1rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .layout-card {
+    padding: 0.25rem 1rem 0.25rem;
+  }
+}
+
+@media screen and (min-width: 801px) and (max-width: 1149px) {
+  .layout-card {
+    width: 100%;
+    max-width: var(--main-w);
+    margin: 0 auto;
+    padding: 0.25rem 0.25rem 0.25rem;
+  }
+}
+
+@media screen and (min-width: 1150px) {
+  body {
+    grid-template-columns: minmax(0, 1fr) var(--sidebar-w) minmax(0, var(--main-w)) var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--grid-gap);
+  }
+
+  .sidebar {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    width: 100%;
+    padding: 0.25rem 0.5rem 0.75rem 0;
+    position: sticky;
+    top: 0.65rem;
+    max-height: calc(100vh - 1.3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    width: 100%;
+    max-width: var(--main-w);
+    margin: 0 0 2.5rem;
+  }
+}

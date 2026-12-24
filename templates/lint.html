@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block page_title %}Lint - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    <span>Lint</span>
+  </h1>
+</header>
+
+{% let subnav = "lint" %}{% include "_subnav.html" %}
+
+{% if report.total_issues == 0 %}
+<p class="notice info">No issues.</p>
+{% else %}
+<p class="lint-summary">
+  <strong>{{ report.total_issues }}</strong> issue{% if report.total_issues != 1 %}s{% endif %}:
+  {{ report.broken_wikilinks.len() + report.ambiguous_wikilinks.len() + report.broken_assets.len() }} links,
+  {{ report.orphans.len() }} orphans,
+  {{ report.unused_attachments.len() }} unused files{% if !report.unused_attachments.is_empty() %} ({{ report.unused_total_human }}){% endif %}
+</p>
+{% endif %}
+
+<section class="lint-section">
+  <h2>Broken wikilinks ({{ report.broken_wikilinks.len() }})</h2>
+  {% if report.broken_wikilinks.is_empty() %}
+  <p class="empty-note">None.</p>
+  {% else %}
+  <ul class="wanted-list">
+    {% for item in report.broken_wikilinks %}
+    <li>
+      <a href="{{ item.url }}" class="wikilink missing">{{ item.target_path }}</a>
+      <span class="wanted-sources">({% for src in item.sources %}{% if !loop.first %}, {% endif %}<a href="{{ src.url }}">{{ src.title }}</a>{% endfor %})</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+{% if !report.ambiguous_wikilinks.is_empty() %}
+<section class="lint-section">
+  <h2>Ambiguous wikilinks ({{ report.ambiguous_wikilinks.len() }})</h2>
+  <ul class="wanted-list">
+    {% for item in report.ambiguous_wikilinks %}
+    <li>
+      <code>[[{{ item.raw_target }}]]</code> in <a href="{{ item.source_url }}">{{ item.source_title }}</a>
+      <span class="wanted-sources">({% for c in item.candidates %}{% if !loop.first %}, {% endif %}<code>{{ c }}</code>{% endfor %})</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if !report.broken_assets.is_empty() %}
+<section class="lint-section">
+  <h2>Broken local links &amp; images ({{ report.broken_assets.len() }})</h2>
+  <ul class="wanted-list">
+    {% for item in report.broken_assets %}
+    <li>
+      <code>{{ item.raw_target }}</code>
+      <span class="wanted-sources">(in <a href="{{ item.source_url }}">{{ item.source_title }}</a>)</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="lint-section">
+  <h2>Orphan pages ({{ report.orphans.len() }})</h2>
+  {% if report.orphans.is_empty() %}
+  <p class="empty-note">None.</p>
+  {% else %}
+  <ul class="index-list">
+    {% for p in report.orphans %}
+    <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="lint-section">
+  <h2>Unused files ({{ report.unused_attachments.len() }})</h2>
+  {% if report.unused_attachments.is_empty() %}
+  <p class="empty-note">None.</p>
+  {% else %}
+  <ul class="topbar-manage-list">
+    {% for att in report.unused_attachments %}
+    <li>
+      <span class="topbar-item-label">
+        <a href="{{ att.url }}">{{ att.rel_path }}</a>
+        <span class="attachment-size">{{ att.size_human }}</span>
+      </span>
+      <span class="topbar-item-actions">
+        <form
+          method="post"
+          action="{{ att.delete_url }}"
+          data-confirm="Delete {{ att.rel_path }}?"
+        >
+          <input type="hidden" name="return_to" value="/_/lint">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

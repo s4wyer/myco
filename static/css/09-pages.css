@@ -1,0 +1,314 @@
+.topbar-section,
+.lint-section {
+  margin: 1.15rem 0;
+}
+
+.topbar-section h2,
+.lint-section h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.lint-summary {
+  padding: 0.5rem 0.75rem;
+  background: rgba(68, 68, 68, 0.45);
+  border-radius: 0.25rem;
+  font-size: 0.92rem;
+  margin: 0 0 1rem;
+}
+
+.topbar-manage-list,
+.search-results,
+.history-list,
+.share-list,
+.manage-share-list,
+.commit-files-bar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topbar-manage-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.25rem;
+  background: rgba(68, 68, 68, 0.4);
+  border-radius: 0.25rem;
+}
+
+.topbar-item-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topbar-item-url {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.topbar-item-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.topbar-item-actions form,
+.topbar-quick-list form {
+  margin: 0;
+}
+
+.topbar-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.manage-form input[type="text"],
+.topbar-add-form :is(input[type="text"], input[type="url"]),
+.search-page-form input[type="search"],
+.login-form input[type="password"],
+:is(.share-inline-row, .topbar-add-form, .sync-form) select {
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--control);
+  color: var(--text);
+}
+
+.topbar-add-form :is(input[type="text"], input[type="url"]) {
+  flex: 1 1 12rem;
+  padding: 0.32rem 0.55rem;
+}
+
+.topbar-quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.topbar-raw-form {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.topbar-raw-form textarea {
+  padding: 0.55rem;
+  font-size: 0.88rem;
+}
+
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.subnav a,
+.subnav a:visited {
+  padding: 0.2rem 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.subnav a:hover {
+  background: var(--control);
+}
+
+.subnav a.active,
+.subnav a.active:visited {
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.search-page-form {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.search-page-form input[type="search"] {
+  flex: 1;
+  padding: 0.38rem 0.6rem;
+}
+
+.search-meta,
+.empty-note {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.index-list,
+.wanted-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.index-list li,
+.wanted-list li {
+  margin: 0.25rem 0;
+}
+
+.index-list .recent-time {
+  margin-left: 0.4rem;
+}
+
+.wanted-sources {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.search-results li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.result-title {
+  font-weight: 700;
+}
+
+.result-snippet {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.history-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.2rem;
+  background: rgba(68, 68, 68, 0.35);
+  border-radius: 0.2rem;
+}
+
+.commit-subject {
+  flex: 1;
+}
+
+.recent-time {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.diff-section {
+  margin-bottom: 1.25rem;
+}
+
+.diff-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.diff-view {
+  margin: 0;
+  padding: 0.65rem;
+  background: var(--canvas);
+  border-radius: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  overflow-x: auto;
+  line-height: 1.48;
+}
+
+.diff-line {
+  display: block;
+  padding: 0 0.25rem;
+}
+
+.diff-add {
+  background: var(--diff-add-bg);
+  color: var(--diff-add-fg);
+}
+
+.diff-del {
+  background: var(--diff-del-bg);
+  color: var(--diff-del-fg);
+}
+
+.diff-hunk {
+  color: var(--link);
+}
+
+.diff-meta {
+  color: var(--text-muted);
+}
+
+.notice.error,
+.conflict-box {
+  margin-bottom: 0.9rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #a84343;
+  background: #522e2e;
+  color: var(--text);
+  border-radius: 0.25rem;
+  font-size: 0.92rem;
+}
+
+.notice.info {
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--control);
+  color: var(--text);
+  border-radius: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.conflict-box p {
+  margin: 0 0 0.45rem;
+}
+
+.conflict-disk {
+  margin: 0.45rem 0 0;
+  padding: 0.55rem;
+  background: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.login-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 21rem;
+  padding: 1.4rem;
+  background: var(--surface);
+  border-radius: 0.25rem;
+}
+
+.login-card h1 {
+  margin: 0 0 0.9rem;
+  font-size: 1.4rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.login-form input[type="password"] {
+  padding: 0.4rem 0.55rem;
+}

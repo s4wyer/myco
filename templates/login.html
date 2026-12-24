@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - myco</title>
+  <link rel="icon" type="image/svg+xml" href="/_/static/favicon.svg?v={{ asset_v }}">
+  <link rel="stylesheet" href="/_/static/style.css?v={{ asset_v }}">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-brand">
+      <svg class="brand-mark" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="5" y="2" width="3" height="1" fill="#f7eea8"/>
+        <rect x="3" y="3" width="2" height="1" fill="#f7eea8"/>
+        <rect x="5" y="3" width="4" height="1" fill="#efe288"/>
+        <rect x="9" y="3" width="1" height="1" fill="#e8af6e"/>
+        <rect x="2" y="4" width="2" height="1" fill="#f7eea8"/>
+        <rect x="4" y="4" width="5" height="1" fill="#efe288"/>
+        <rect x="9" y="4" width="2" height="1" fill="#e8af6e"/>
+        <rect x="2" y="5" width="6" height="1" fill="#efe288"/>
+        <rect x="8" y="5" width="3" height="1" fill="#e8af6e"/>
+        <rect x="3" y="6" width="7" height="1" fill="#b87e42"/>
+        <rect x="5" y="7" width="2" height="1" fill="#c4bba9"/>
+        <rect x="7" y="7" width="1" height="1" fill="#9c9381"/>
+        <rect x="5" y="8" width="2" height="4" fill="#e6e0d2"/>
+        <rect x="7" y="8" width="1" height="5" fill="#b3aa98"/>
+        <rect x="4" y="12" width="3" height="1" fill="#e6e0d2"/>
+        <rect x="11" y="8" width="1" height="1" fill="#f7eea8"/>
+        <rect x="12" y="8" width="1" height="1" fill="#efe288"/>
+        <rect x="13" y="8" width="1" height="1" fill="#e8af6e"/>
+        <rect x="10" y="9" width="1" height="1" fill="#f7eea8"/>
+        <rect x="11" y="9" width="3" height="1" fill="#efe288"/>
+        <rect x="14" y="9" width="1" height="1" fill="#e8af6e"/>
+        <rect x="11" y="10" width="3" height="1" fill="#b87e42"/>
+        <rect x="12" y="11" width="1" height="2" fill="#e6e0d2"/>
+        <rect x="13" y="11" width="1" height="2" fill="#b3aa98"/>
+        <rect x="3" y="13" width="1" height="1" fill="#4e5d41"/>
+        <rect x="4" y="13" width="1" height="1" fill="#6e8258"/>
+        <rect x="5" y="13" width="2" height="1" fill="#d6cfc0"/>
+        <rect x="7" y="13" width="1" height="1" fill="#6e8258"/>
+        <rect x="8" y="13" width="3" height="1" fill="#4e5d41"/>
+        <rect x="11" y="13" width="1" height="1" fill="#6e8258"/>
+        <rect x="12" y="13" width="1" height="1" fill="#d6cfc0"/>
+        <rect x="13" y="13" width="1" height="1" fill="#6e8258"/>
+        <rect x="4" y="14" width="9" height="1" fill="#424d38"/>
+        <rect class="spore spore-1" x="12" y="4" width="1" height="1" fill="#efe288"/>
+        <rect class="spore spore-2" x="14" y="2" width="1" height="1" fill="#f7eea8"/>
+      </svg>
+      <h1>myco</h1>
+    </div>
+    {% if let Some(err) = error %}
+    <p class="notice error" role="alert">{{ err }}</p>
+    {% endif %}
+    <form method="post" action="/_/login" class="login-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" autofocus required>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

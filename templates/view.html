@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ title }} - myco{% endblock %}
+
+{% block content %}
+<header class="navi-title">
+  <h1 class="navi-title-path">
+    {% if is_root %}
+    <a href="/" rel="bookmark">Home</a>
+    {% else %}
+    {% for crumb in breadcrumbs %}{% if !loop.first %}{% if loop.index > 2 %}<span class="navi-sep">/</span>{% endif %}<a href="{{ crumb.url }}"{% if crumb.is_current %} rel="bookmark"{% endif %}>{{ crumb.label }}</a>{% endif %}{% endfor %}
+    {% endif %}
+  </h1>
+  <div class="page-controls">
+    <a class="btn" href="{{ edit_url }}">Edit</a>
+    <details class="page-manage">
+      <summary class="btn">Manage</summary>
+      <div class="manage-panel">
+        {% if !is_root %}
+        <form class="manage-form" method="post" action="{{ move_url }}">
+          <label for="move-destination">Move / rename path</label>
+          <input
+            id="move-destination"
+            type="text"
+            name="destination"
+            value="{{ page_path }}"
+            required
+          >
+          <label class="checkbox-label">
+            <input type="checkbox" name="move_children" value="1" checked>
+            Move subpages too
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="update_links" value="1" checked>
+            Update links pointing here
+          </label>
+          <button type="submit" class="btn">Move</button>
+        </form>
+        {% endif %}
+
+        <div class="manage-section">
+          <div class="manage-heading">Share read-only</div>
+          <form class="manage-form share-create-inline" method="post" action="/_/share/create">
+            <input type="hidden" name="page" value="{% if is_root %}/{% else %}{{ page_path }}{% endif %}">
+            <input type="hidden" name="return_to" value="{{ current_url }}">
+            <div class="share-inline-row">
+              <select name="ttl" aria-label="Expiration">
+                <option value="">No expiry</option>
+                <option value="24h">24h</option>
+                <option value="7d">7d</option>
+                <option value="30d">30d</option>
+              </select>
+              <button type="submit" class="btn">Create link</button>
+            </div>
+          </form>
+          {% if !active_shares.is_empty() %}
+          <ul class="manage-share-list">
+            {% for s in active_shares %}
+            <li>
+              <a href="{{ s.share_path }}" class="attachment-name">{{ s.share_path }}</a>
+              <button type="button" class="btn-link copy-share-btn" data-share-path="{{ s.share_path }}">Copy</button>
+              <form method="post" action="/_/share/revoke" data-confirm="Revoke this share link?">
+                <input type="hidden" name="token" value="{{ s.token }}">
+                <input type="hidden" name="return_to" value="{{ current_url }}">
+                <button type="submit" class="btn-link danger-link" title="Revoke share link">×</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <div class="manage-sublink"><a href="/_/shared">Manage all shared links</a></div>
+        </div>
+
+        {% if !attachments.is_empty() %}
+        <div class="manage-section">
+          <div class="manage-heading">Attachments</div>
+          <ul class="attachment-list">
+            {% for att in attachments %}
+            <li>
+              <a href="{{ att.url }}" class="attachment-name">{{ att.name }}</a>
+              <span class="attachment-size">{{ att.size_human }}</span>
+              <form
+                method="post"
+                action="{{ att.delete_url }}"
+                data-confirm="Delete attachment {{ att.name }}?"
+              >
+                <input type="hidden" name="return_to" value="{{ current_url }}">
+                <button type="submit" class="btn-link danger-link" title="Delete attachment">×</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <form
+          class="manage-form delete-form"
+          method="post"
+          action="{{ delete_url }}"
+          data-confirm="Delete this page?"
+        >
+          <button type="submit" class="btn btn-danger">Delete page</button>
+        </form>
+      </div>
+    </details>
+  </div>
+</header>
+
+{% if !tags.is_empty() %}
+<ul class="page-tags" aria-label="Categories">
+  {% for tag in tags %}
+  <li><a href="{{ tag.url }}" class="tag-pill">#{{ tag.name }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if let Some(media_html) = page_media_html %}
+{{ media_html|safe }}
+{% endif %}
+
+{% if toc.len() >= 2 %}
+<details class="toc">
+  <summary>Contents</summary>
+  <ul class="toc-list">
+    {% for item in toc %}
+    <li class="toc-level-{{ item.level }}">
+      <a href="#{{ item.id }}">{{ item.text }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+{% if !is_empty_content %}
+<article class="prose">
+  {{ content_html|safe }}
+</article>
+{% else if children.is_empty() && page_media_html.is_none() %}
+<p class="empty-note">Empty page.</p>
+{% endif %}
+
+{% include "_relations.html" %}
+
+{% if prev_page.is_some() || next_page.is_some() %}
+<nav class="prevnext" aria-label="Adjacent pages">
+  {% if let Some(prev) = prev_page %}
+  <a class="prevnext-prev" href="{{ prev.url }}" rel="prev">← {{ prev.title }}</a>
+  {% endif %}
+  {% if let Some(next) = next_page %}
+  <a class="prevnext-next" href="{{ next.url }}" rel="next">{{ next.title }} →</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+<footer class="hypha-bottom">
+  <ul class="hypha-info">
+    {% if let Some(hurl) = history_url %}
+    <li><a href="{{ hurl }}">View history</a></li>
+    {% endif %}
+    <li><a href="{{ raw_url }}">View markup</a></li>
+    <li><a href="/_/shared">Shared</a></li>
+    <li><a href="/_/interwiki">Interwiki</a></li>
+    {% if history_url.is_some() %}
+    <li><a href="/_/sync">Sync</a></li>
+    {% endif %}
+    <li><a href="/_/topbar">Top bar</a></li>
+  </ul>
+</footer>
+{% endblock %}

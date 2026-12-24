@@ -1,0 +1,41 @@
+:is(.edit-form, .topbar-raw-form) textarea {
+  width: 100%;
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+.edit-form textarea {
+  min-height: 70vh;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.edit-form textarea.is-dragover {
+  outline: 1px dashed var(--link);
+}
+
+.editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.6rem;
+}
+
+.editor-actions,
+.editor-attach {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.upload-status {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}

@@ -1,0 +1,21 @@
+pub mod auth;
+pub mod categories;
+pub mod git;
+pub mod handlers;
+pub mod index;
+pub mod interwiki;
+pub mod links;
+pub mod lint;
+pub mod mycomarkup;
+pub mod router;
+pub mod search;
+pub mod share;
+pub mod templates;
+pub mod text;
+pub mod timeutil;
+pub mod topbar;
+pub mod tree;
+pub mod wiki;
+pub mod wikilink;
+
+pub use router::{build_router, current_request_elapsed};
