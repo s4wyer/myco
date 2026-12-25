@@ -81,6 +81,10 @@
     </nav>
   </header>
 
+  <main class="main main-width">
+    {% block content %}{% endblock %}
+  </main>
+
   <aside class="sidebar layout-card" aria-label="Wiki pages">
     <h2 class="layout-card-title"><a href="/">Pages</a></h2>
     <div class="layout-card-body">
@@ -101,10 +105,6 @@
       </nav>
     </div>
   </aside>
-
-  <main class="main main-width">
-    {% block content %}{% endblock %}
-  </main>
 
   <footer class="site-colophon">
     <span class="site-render-time">{{ nav.render_time() }}</span>
