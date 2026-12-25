@@ -1331,6 +1331,26 @@ fn static_assets_bundled_and_precompressed_negotiation() {
             let none_bytes = resp_none.into_body().collect().await.unwrap().to_bytes();
             assert_eq!(&none_bytes[..], &raw_bytes[..]);
         }
+
+        let (st_root, html_root) = tw.get("/").await;
+        assert_eq!(st_root, StatusCode::OK);
+        assert!(html_root.contains(
+            "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/_/static/apple-touch-icon.png?v="
+        ));
+        assert!(html_root.contains("<meta name=\"apple-mobile-web-app-title\" content=\"myco\">"));
+
+        let req_icon = Request::builder()
+            .uri("/_/static/apple-touch-icon.png")
+            .body(Body::empty())
+            .unwrap();
+        let resp_icon = tw.app.clone().oneshot(req_icon).await.unwrap();
+        assert_eq!(resp_icon.status(), StatusCode::OK);
+        assert_eq!(
+            resp_icon.headers().get(header::CONTENT_TYPE).unwrap(),
+            "image/png"
+        );
+        let icon_bytes = resp_icon.into_body().collect().await.unwrap().to_bytes();
+        assert!(icon_bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
     });
 }
 

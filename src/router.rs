@@ -31,6 +31,10 @@ pub fn build_router(state: AppState) -> Router {
         .route("/_/static/style.css", get(handlers::static_css))
         .route("/_/static/app.js", get(handlers::static_js))
         .route("/_/static/favicon.svg", get(handlers::static_favicon))
+        .route(
+            "/_/static/apple-touch-icon.png",
+            get(handlers::static_apple_touch_icon),
+        )
         .route("/_/static/icon/{name}", get(handlers::static_icon))
         .route(
             "/_/login",

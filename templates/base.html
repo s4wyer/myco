@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#323232">
+  <meta name="apple-mobile-web-app-title" content="myco">
   <title>{% block page_title %}myco{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/_/static/favicon.svg?v={{ nav.asset_v() }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="/_/static/apple-touch-icon.png?v={{ nav.asset_v() }}">
   <link rel="stylesheet" href="/_/static/style.css?v={{ nav.asset_v() }}">
 </head>
 <body{% if let Some(url) = nav.edit_shortcut_url %} data-edit-url="{{ url }}"{% endif %}>
