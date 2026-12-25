@@ -157,6 +157,7 @@
   color: var(--text);
   font-size: 0.9rem;
   padding: 0.25rem 0.5rem;
+  white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
 }
@@ -165,6 +166,12 @@
   color: var(--text);
   background: var(--control);
   text-decoration: none;
+}
+
+@media screen and (max-width: 639px) {
+  .logout-form {
+    display: none;
+  }
 }
 
 .top-bar-links {
