@@ -33,6 +33,8 @@ curl -X POST http://127.0.0.1:6926/inbox \
   --data-binary "Note to self: rewrite this wiki in C"
 ```
 
+For iOS, there is a ready-made [Send to myco](https://www.icloud.com/shortcuts/45266ee5a9f54e9fad0d4e2766b019a5) shortcut that works from the Share Sheet or Home Screen: open the link, tap "Add Shortcut", long-press the shortcut -> Edit -> Edit, and follow the comment at the top to fill in your wiki URL and token.
+
 ## myco vs. Mycorrhiza
 
 Mycorrhiza is great, and if you are building a public digital garden, a team wiki, or a community site, you should use it. It gives you multi-user accounts with role-based permissions, built-in RSS/Atom/JSON feeds, Open Graph previews, localization, and the mature reference implementation of Mycomarkup.
