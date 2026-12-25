@@ -27,10 +27,17 @@
     true,
   );
 
-  // Catch any favicons that already failed before this deferred script ran.
-  for (const img of document.querySelectorAll("img.interwiki-favicon")) {
-    if (img.complete && img.naturalWidth === 0) {
-      handleFaviconError(img);
+  // Catch any favicons that already failed before this deferred script ran (or after PJAX swap).
+  function checkBrokenFavicons(root) {
+    for (const img of root.querySelectorAll("img.interwiki-favicon")) {
+      if (img.complete && img.naturalWidth === 0) {
+        handleFaviconError(img);
+      }
     }
   }
+
+  checkBrokenFavicons(document);
+  document.addEventListener("myco:navigate", (e) => {
+    checkBrokenFavicons(e.detail?.main || document);
+  });
 })();

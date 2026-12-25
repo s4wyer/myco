@@ -1260,6 +1260,7 @@ fn static_assets_bundled_and_precompressed_negotiation() {
                     "copy-share-btn",
                     "interwiki-favicon",
                     "shortcuts-dialog",
+                    "myco:navigate",
                 ],
             ),
         ] {

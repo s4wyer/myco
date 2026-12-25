@@ -45,7 +45,8 @@
   border-radius: 0.2rem;
 }
 
-.brand:hover {
+.brand:hover,
+.brand:active {
   color: var(--text);
   background: var(--control);
   text-decoration: none;
@@ -169,7 +170,8 @@
   text-decoration: none;
 }
 
-.top-bar-action:hover {
+.top-bar-action:hover,
+.top-bar-action:active {
   color: var(--text);
   background: var(--control);
   text-decoration: none;
@@ -216,7 +218,8 @@
   text-decoration: none;
 }
 
-.top-bar-links a:hover {
+.top-bar-links a:hover,
+.top-bar-links a:active {
   color: var(--text);
   opacity: 1;
   background: var(--control);

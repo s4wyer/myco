@@ -23,6 +23,9 @@
         const nowDone = btn.getAttribute("aria-checked") !== "true";
         btn.setAttribute("aria-checked", nowDone ? "true" : "false");
         li.classList.toggle("item_todo-done", nowDone);
+        document.dispatchEvent(
+          new CustomEvent("myco:mutate", { detail: { url: window.location.href } }),
+        );
       } else {
         form.submit();
       }

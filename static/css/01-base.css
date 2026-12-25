@@ -83,6 +83,13 @@ a:hover {
   text-underline-offset: 2px;
 }
 
+a,
+button,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 input,
 button,
 textarea,

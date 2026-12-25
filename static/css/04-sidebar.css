@@ -56,7 +56,8 @@
   text-decoration: none;
 }
 
-.tree-link:hover {
+.tree-link:hover,
+.tree-link:active {
   background: var(--control);
   color: var(--link);
   text-decoration: none;

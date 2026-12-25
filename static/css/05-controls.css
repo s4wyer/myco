@@ -59,7 +59,8 @@
   text-decoration: none;
 }
 
-.btn:hover {
+.btn:hover,
+.btn:active {
   background: var(--control-hover);
   color: var(--text);
   text-decoration: none;
@@ -77,7 +78,8 @@
   font-weight: 700;
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-primary:active {
   background: var(--control-hover);
   color: var(--link-hover);
 }
@@ -88,7 +90,8 @@
   color: var(--danger);
 }
 
-.btn-danger:hover {
+.btn-danger:hover,
+.btn-danger:active {
   background: var(--danger-hover);
   color: #ff9c9c;
 }
