@@ -11,8 +11,8 @@ use axum::response::{IntoResponse, Response};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 
 use crate::templates::{
-    APP_JS_ASSET, APPLE_TOUCH_ICON_PNG, FAVICON_SVG, STYLE_CSS_ASSET, StaticAsset,
-    protocol_icon_svg,
+    APP_JS_ASSET, APPLE_TOUCH_ICON_PNG, FAVICON_SVG, MANIFEST_WEBMANIFEST, STYLE_CSS_ASSET,
+    StaticAsset, protocol_icon_svg,
 };
 use crate::wiki::content_type_for_path;
 
@@ -134,6 +134,20 @@ pub async fn static_apple_touch_icon() -> Response {
             (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
         ],
         APPLE_TOUCH_ICON_PNG,
+    )
+        .into_response()
+}
+
+pub async fn static_manifest() -> Response {
+    (
+        [
+            (
+                header::CONTENT_TYPE,
+                "application/manifest+json; charset=utf-8",
+            ),
+            (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+        ],
+        MANIFEST_WEBMANIFEST,
     )
         .into_response()
 }

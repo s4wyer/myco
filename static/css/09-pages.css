@@ -287,7 +287,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
 .login-card {
@@ -311,4 +311,14 @@
 
 .login-form input[type="password"] {
   padding: 0.4rem 0.55rem;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .topbar-add-form :is(input[type="text"], input[type="url"]),
+  .topbar-raw-form textarea,
+  .search-page-form input[type="search"],
+  .login-form input[type="password"],
+  :is(.share-inline-row, .topbar-add-form, .sync-form) select {
+    font-size: 16px;
+  }
 }

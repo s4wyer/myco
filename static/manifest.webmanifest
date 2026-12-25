@@ -1,0 +1,21 @@
+{
+  "name": "myco",
+  "short_name": "myco",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#222222",
+  "theme_color": "#323232",
+  "icons": [
+    {
+      "src": "/_/static/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/_/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

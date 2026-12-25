@@ -35,6 +35,10 @@ pub fn build_router(state: AppState) -> Router {
             "/_/static/apple-touch-icon.png",
             get(handlers::static_apple_touch_icon),
         )
+        .route(
+            "/_/static/manifest.webmanifest",
+            get(handlers::static_manifest),
+        )
         .route("/_/static/icon/{name}", get(handlers::static_icon))
         .route(
             "/_/login",

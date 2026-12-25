@@ -19,7 +19,7 @@ use crate::tree;
 use crate::wiki::Wiki;
 
 pub use assets::{
-    static_apple_touch_icon, static_css, static_favicon, static_icon, static_js,
+    static_apple_touch_icon, static_css, static_favicon, static_icon, static_js, static_manifest,
 };
 pub use auth::{LoginForm, LoginQuery, login_get, login_post, logout_post};
 pub use config::{InterwikiForm, TopBarForm, interwiki_get, interwiki_post, topbar_get, topbar_post};

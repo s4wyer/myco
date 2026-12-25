@@ -1,6 +1,6 @@
 [package]
 name = "myco"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 description = "A lightweight, personal, filesystem-backed Mycomarkup wiki inspired by Mycorrhiza"

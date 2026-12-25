@@ -1334,10 +1334,33 @@ fn static_assets_bundled_and_precompressed_negotiation() {
 
         let (st_root, html_root) = tw.get("/").await;
         assert_eq!(st_root, StatusCode::OK);
+        assert!(html_root.contains("viewport-fit=cover"));
+        assert!(html_root.contains("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">"));
+        assert!(html_root.contains(
+            "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">"
+        ));
+        assert!(html_root.contains(
+            "<link rel=\"manifest\" href=\"/_/static/manifest.webmanifest?v="
+        ));
         assert!(html_root.contains(
             "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/_/static/apple-touch-icon.png?v="
         ));
         assert!(html_root.contains("<meta name=\"apple-mobile-web-app-title\" content=\"myco\">"));
+
+        let req_manifest = Request::builder()
+            .uri("/_/static/manifest.webmanifest")
+            .body(Body::empty())
+            .unwrap();
+        let resp_manifest = tw.app.clone().oneshot(req_manifest).await.unwrap();
+        assert_eq!(resp_manifest.status(), StatusCode::OK);
+        assert_eq!(
+            resp_manifest.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/manifest+json; charset=utf-8"
+        );
+        let manifest_bytes = resp_manifest.into_body().collect().await.unwrap().to_bytes();
+        let manifest_text = std::str::from_utf8(&manifest_bytes).unwrap();
+        assert!(manifest_text.contains("\"display\": \"standalone\""));
+        assert!(manifest_text.contains("\"background_color\": \"#222222\""));
 
         let req_icon = Request::builder()
             .uri("/_/static/apple-touch-icon.png")

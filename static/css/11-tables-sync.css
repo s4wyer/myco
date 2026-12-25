@@ -95,7 +95,7 @@
 
 .shared-body {
   display: block;
-  padding: 1.25rem 0.75rem 2.5rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
 }
 
 .shared-main {
@@ -182,7 +182,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding: 0 0.9rem 0.65rem;
+  padding: 0 max(0.9rem, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left));
   font-size: 10.5px;
   line-height: 1.2;
   color: var(--text-muted);

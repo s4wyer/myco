@@ -27,7 +27,7 @@
 	<h2>Add or override prefix</h2>
 	<form class="topbar-add-form" method="post" action="/_/interwiki">
 		<input type="hidden" name="action" value="add">
-		<input type="text" name="prefix" placeholder="prefix (e.g. gh)" required>
+		<input type="text" name="prefix" placeholder="prefix (e.g. gh)" autocapitalize="off" autocorrect="off" spellcheck="false" required>
 		<input type="url" name="template" placeholder="https://example.com/{NAME}" required>
 		<button type="submit" class="btn btn-primary">Save</button>
 	</form>

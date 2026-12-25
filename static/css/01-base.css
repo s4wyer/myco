@@ -86,6 +86,7 @@ a:hover {
 input,
 button,
 textarea,
+select,
 kbd {
   font: inherit;
   color: inherit;

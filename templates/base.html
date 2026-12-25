@@ -2,10 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#323232">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="myco">
   <title>{% block page_title %}myco{% endblock %}</title>
+  <link rel="manifest" href="/_/static/manifest.webmanifest?v={{ nav.asset_v() }}">
   <link rel="icon" type="image/svg+xml" href="/_/static/favicon.svg?v={{ nav.asset_v() }}">
   <link rel="apple-touch-icon" sizes="180x180" href="/_/static/apple-touch-icon.png?v={{ nav.asset_v() }}">
   <link rel="stylesheet" href="/_/static/style.css?v={{ nav.asset_v() }}">
@@ -63,6 +67,7 @@
             value="{{ nav.search_query }}"
             placeholder="Search"
             aria-label="Search wiki"
+            enterkeyhint="search"
           >
         </form>
         <div class="top-bar-right">
@@ -101,6 +106,10 @@
           name="path"
           placeholder="{% if nav.current_page.is_empty() %}New page…{% else %}New subpage…{% endif %}"
           aria-label="{% if nav.current_page.is_empty() %}Create new page path{% else %}Create new subpage under {{ nav.current_page }}{% endif %}"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
         >
       </form>
       <nav class="tree-nav">

@@ -7,7 +7,7 @@
 
 @media screen and (max-width: 800px) {
   .top-bar {
-    padding: 0.25rem 0.75rem 0.15rem;
+    padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0.15rem max(0.75rem, env(safe-area-inset-left));
   }
 }
 
@@ -135,6 +135,13 @@
   background: var(--control);
   color: var(--text);
   font-size: 0.9rem;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .search-form input[type="search"],
+  .new-page-form input[type="text"] {
+    font-size: 16px;
+  }
 }
 
 :is(.search-form input[type="search"], .new-page-form input[type="text"], .edit-form textarea):focus {

@@ -23,6 +23,7 @@ pub const STYLE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/style.css"))
 pub const APP_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/app.js"));
 pub const FAVICON_SVG: &str = include_str!("../static/favicon.svg");
 pub const APPLE_TOUCH_ICON_PNG: &[u8] = include_bytes!("../static/apple-touch-icon.png");
+pub const MANIFEST_WEBMANIFEST: &str = include_str!("../static/manifest.webmanifest");
 
 pub const STYLE_CSS_ASSET: StaticAsset = StaticAsset {
     raw: STYLE_CSS.as_bytes(),
@@ -61,6 +62,7 @@ pub fn asset_version() -> &'static str {
         h.update(APP_JS.as_bytes());
         h.update(FAVICON_SVG.as_bytes());
         h.update(APPLE_TOUCH_ICON_PNG);
+        h.update(MANIFEST_WEBMANIFEST.as_bytes());
         let digest = h.finalize();
         format!(
             "{:02x}{:02x}{:02x}{:02x}",

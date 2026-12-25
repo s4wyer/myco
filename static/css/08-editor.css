@@ -15,6 +15,12 @@
   resize: vertical;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .edit-form textarea {
+    font-size: 16px;
+  }
+}
+
 .edit-form textarea.is-dragover {
   outline: 1px dashed var(--link);
 }
