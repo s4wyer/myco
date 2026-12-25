@@ -169,6 +169,19 @@
 }
 
 @media screen and (max-width: 639px) {
+  .top-bar-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+  }
+
   .logout-form {
     display: none;
   }
