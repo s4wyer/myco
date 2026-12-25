@@ -1454,3 +1454,52 @@ fn git_wait_idle_drains_background_commit() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn richer_search_operators_work_over_http() {
+    rt().block_on(async {
+        let tw = TestWiki::new(None, false);
+
+        tw.post_form(
+            "/_/edit/recipes/sourdough",
+            "content=Feed+the+sourdough+starter+daily.%0A%23baking",
+        )
+        .await;
+        tw.post_form(
+            "/_/edit/recipes/pancakes",
+            "content=Sourdough+discard+pancakes.%0A%23baking+%23quick",
+        )
+        .await;
+        tw.post_form(
+            "/_/edit/journal/2026-12-24",
+            "content=Baked+sourdough+today.%0A%23journal",
+        )
+        .await;
+
+        let results_slice = |html: &str| -> String {
+            let start = html.find("class=\"search-results\"").unwrap();
+            let end = start + html[start..].find("</ul>").unwrap();
+            html[start..end].to_string()
+        };
+
+        let (st, html) = tw
+            .get("/_/search?q=%22sourdough+starter%22+tag%3Abaking+path%3Arecipes")
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(html.contains("class=\"hint-line\""));
+        let res = results_slice(&html);
+        assert!(res.contains("recipes/sourdough"));
+        assert!(!res.contains("recipes/pancakes"));
+        assert!(!res.contains("journal/2026-12-24"));
+        assert!(res.contains("<mark>sourdough starter</mark>"));
+
+        let (st_or, html_or) = tw
+            .get("/_/search?q=title%3Apancakes+OR+path%3Ajournal+-tag%3Aquick")
+            .await;
+        assert_eq!(st_or, StatusCode::OK);
+        let res_or = results_slice(&html_or);
+        assert!(res_or.contains("journal/2026-12-24"));
+        assert!(!res_or.contains("recipes/pancakes"));
+        assert!(!res_or.contains("recipes/sourdough"));
+    });
+}

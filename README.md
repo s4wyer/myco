@@ -16,7 +16,7 @@ The editor itself is plain HTML, with a few quality-of-life extras: you can past
 
 ### Finding and tending pages
 
-A sidebar page tree keeps your hierarchy visible alongside full-text search and `#tag` category views. For daily notes, `/_/today` opens or creates a dated page (`YYYY-MM-DD`) in your journal directory. When links go stale or attachments get orphaned, `/_/lint` flags them.
+A sidebar page tree keeps your hierarchy visible alongside full-text search and `#tag` category views. Search supports `"exact phrases"`, `OR`, `-term` negation (including `-tag:`, `-path:`, and `-title:`), and `tag:name`, `path:dir`, and `title:word` filters. For daily notes, `/_/today` opens or creates a dated page (`YYYY-MM-DD`) in your journal directory. When links go stale or attachments get orphaned, `/_/lint` flags them.
 
 ### Git (optional)
 

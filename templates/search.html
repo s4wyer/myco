@@ -18,6 +18,8 @@
   <button type="submit" class="btn btn-primary">Search</button>
 </form>
 
+<p class="hint-line">Operators: <code>"phrase"</code>, <code>-exclude</code>, <code>OR</code>, <code>tag:name</code>, <code>path:dir</code>, <code>title:word</code></p>
+
 {% if !query.is_empty() %}
 <p class="search-meta">{{ hits.len() }} result{% if hits.len() != 1 %}s{% endif %} for "{{ query }}"</p>
 
