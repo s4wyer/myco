@@ -4,11 +4,45 @@
   margin: 0 auto;
 }
 
+.ios-status-bar {
+  display: none;
+}
+
 .site-header {
   grid-column: 1 / -1;
   grid-row: 1;
   background: var(--surface);
   padding-top: env(safe-area-inset-top);
+}
+
+/* iOS Home Screen (standalone) PWA: suppress iOS 26+ progressive top blur by
+   providing an opaque full-width fixed color-extension target at the top edge
+   while letting .site-header scroll away normally. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html {
+      scroll-padding-top: calc(env(safe-area-inset-top) + 12px);
+    }
+
+    .ios-status-bar {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(env(safe-area-inset-top) + 12px);
+      background: var(--surface);
+      z-index: 30;
+    }
+
+    .login-body .ios-status-bar {
+      background: var(--canvas);
+    }
+
+    .site-header {
+      padding-top: calc(env(safe-area-inset-top) + 12px);
+    }
+  }
 }
 
 .main {

@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#323232">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="myco">
   <title>{% block page_title %}myco{% endblock %}</title>
   <link rel="manifest" href="/_/static/manifest.webmanifest?v={{ nav.asset_v() }}">
@@ -15,6 +14,7 @@
   <link rel="stylesheet" href="/_/static/style.css?v={{ nav.asset_v() }}">
 </head>
 <body{% if let Some(url) = nav.edit_shortcut_url %} data-edit-url="{{ url }}"{% endif %}>
+  <div class="ios-status-bar" aria-hidden="true"></div>
   <header class="site-header">
     <nav class="top-bar" aria-label="Primary">
       <div class="top-bar-row">

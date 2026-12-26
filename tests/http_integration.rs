@@ -1337,9 +1337,8 @@ fn static_assets_bundled_and_precompressed_negotiation() {
         assert_eq!(st_root, StatusCode::OK);
         assert!(html_root.contains("viewport-fit=cover"));
         assert!(html_root.contains("<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">"));
-        assert!(html_root.contains(
-            "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">"
-        ));
+        assert!(!html_root.contains("black-translucent"));
+        assert!(html_root.contains("<div class=\"ios-status-bar\" aria-hidden=\"true\"></div>"));
         assert!(html_root.contains(
             "<link rel=\"manifest\" href=\"/_/static/manifest.webmanifest?v="
         ));
