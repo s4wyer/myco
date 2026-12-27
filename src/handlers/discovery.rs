@@ -1,8 +1,9 @@
+use std::fmt::Write as _;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
@@ -24,6 +25,8 @@ static RANDOM_COUNTER: AtomicUsize = AtomicUsize::new(1);
 pub struct SearchQuery {
     #[serde(default)]
     pub q: String,
+    #[serde(default)]
+    pub format: String,
 }
 
 pub async fn categories_index_get(State(state): State<AppState>) -> Response {
@@ -71,6 +74,32 @@ pub async fn lint_get(State(state): State<AppState>) -> Response {
 
 pub async fn search_get(State(state): State<AppState>, Query(q): Query<SearchQuery>) -> Response {
     let all_pages = state.index.get(&state.wiki).unwrap_or_default();
+    if q.format.eq_ignore_ascii_case("json") {
+        let hits = search::search_pages(&state.wiki, &all_pages, &q.q, 10).unwrap_or_default();
+        let mut body = String::from("[");
+        for (i, hit) in hits.iter().enumerate() {
+            if i > 0 {
+                body.push(',');
+            }
+            body.push_str("{\"path\":");
+            push_json_string(&mut body, &hit.path);
+            body.push_str(",\"title\":");
+            push_json_string(&mut body, &hit.title);
+            body.push_str(",\"url\":");
+            push_json_string(&mut body, &hit.url);
+            body.push('}');
+        }
+        body.push(']');
+        return (
+            StatusCode::OK,
+            [
+                (header::CONTENT_TYPE, "application/json; charset=utf-8"),
+                (header::CACHE_CONTROL, "no-store"),
+            ],
+            body,
+        )
+            .into_response();
+    }
     let hits = search::search_pages(&state.wiki, &all_pages, &q.q, 100).unwrap_or_default();
     let nav = build_nav(&state, &all_pages, "", q.q.clone(), None);
     render_html(
@@ -81,6 +110,26 @@ pub async fn search_get(State(state): State<AppState>, Query(q): Query<SearchQue
             nav,
         },
     )
+}
+
+fn push_json_string(out: &mut String, s: &str) {
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\x08' => out.push_str("\\b"),
+            '\x0c' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
 }
 
 pub async fn recent_get(State(state): State<AppState>) -> Response {

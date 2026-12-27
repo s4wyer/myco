@@ -1546,3 +1546,71 @@ fn richer_search_operators_work_over_http() {
         assert!(!res_or.contains("recipes/sourdough"));
     });
 }
+
+#[test]
+fn search_json_requires_session_and_returns_compact_hits() {
+    rt().block_on(async {
+        let tw = TestWiki::new(Some("hunter2"), false);
+
+        // Unauthenticated JSON search redirects to login instead of leaking results.
+        let unauth = Request::builder()
+            .uri("/_/search?q=rust&format=json")
+            .body(Body::empty())
+            .unwrap();
+        let resp = tw.app.clone().oneshot(unauth).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::SEE_OTHER);
+
+        // Log in to obtain session cookie.
+        let (login_status, login_headers, _) = tw.post_form("/_/login", "password=hunter2").await;
+        assert_eq!(login_status, StatusCode::SEE_OTHER);
+        let cookie = login_headers
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+
+        // Create a page with special characters in content/title.
+        let create = Request::builder()
+            .method(Method::POST)
+            .uri("/_/edit/notes/rust")
+            .header(header::COOKIE, &cookie)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from("content=%3D+Rust+%22Notes%22%0A%0AAwesome+ownership+notes."))
+            .unwrap();
+        let c_resp = tw.app.clone().oneshot(create).await.unwrap();
+        assert_eq!(c_resp.status(), StatusCode::SEE_OTHER);
+
+        let search_req = Request::builder()
+            .uri("/_/search?q=ownership&format=json")
+            .header(header::COOKIE, &cookie)
+            .body(Body::empty())
+            .unwrap();
+        let s_resp = tw.app.clone().oneshot(search_req).await.unwrap();
+        assert_eq!(s_resp.status(), StatusCode::OK);
+        assert_eq!(
+            s_resp.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/json; charset=utf-8"
+        );
+        assert_eq!(
+            s_resp.headers().get(header::CACHE_CONTROL).unwrap(),
+            "no-store"
+        );
+        assert!(
+            s_resp
+                .headers()
+                .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+                .is_none()
+        );
+
+        let bytes = s_resp.into_body().collect().await.unwrap().to_bytes();
+        let body = String::from_utf8(bytes.to_vec()).unwrap();
+        assert_eq!(
+            body,
+            "[{\"path\":\"notes/rust\",\"title\":\"notes/rust\",\"url\":\"/notes/rust\"}]"
+        );
+    });
+}
