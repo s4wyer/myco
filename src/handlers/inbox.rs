@@ -1,15 +1,25 @@
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use percent_encoding::percent_decode_str;
+use serde::Deserialize;
 
 use crate::timeutil;
-use crate::wiki::page_url;
+use crate::wiki::{page_url, validate_page_path};
 
 use super::AppState;
 
 const MAX_INBOX_BYTES: usize = 64 * 1024;
+const MAX_CREATE_BYTES: usize = 1024 * 1024;
+
+#[derive(Deserialize)]
+pub struct InboxQuery {
+    #[serde(default)]
+    pub page: String,
+    #[serde(default)]
+    pub mode: String,
+}
 
 pub async fn inbox_options(State(state): State<AppState>) -> Response {
     if state.auth.has_inbox_token() {
@@ -33,15 +43,28 @@ pub async fn inbox_options(State(state): State<AppState>) -> Response {
 
 pub async fn inbox_post(
     State(state): State<AppState>,
+    Query(q): Query<InboxQuery>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if body.len() > MAX_INBOX_BYTES {
-        return (
-            StatusCode::PAYLOAD_TOO_LARGE,
-            "Inbox entry too large (max 64 KB)",
-        )
-            .into_response();
+    let create_mode = match q.mode.trim().to_ascii_lowercase().as_str() {
+        "" | "append" => false,
+        "create" => true,
+        _ => return (StatusCode::BAD_REQUEST, "Invalid inbox mode").into_response(),
+    };
+
+    let max_bytes = if create_mode {
+        MAX_CREATE_BYTES
+    } else {
+        MAX_INBOX_BYTES
+    };
+    if body.len() > max_bytes {
+        let msg = if create_mode {
+            "Page content too large (max 1 MB)"
+        } else {
+            "Inbox entry too large (max 64 KB)"
+        };
+        return (StatusCode::PAYLOAD_TOO_LARGE, msg).into_response();
     }
 
     let Ok(raw_text) = std::str::from_utf8(&body) else {
@@ -57,25 +80,54 @@ pub async fn inbox_post(
         return (StatusCode::BAD_REQUEST, "Empty inbox entry").into_response();
     };
 
-    let ts = timeutil::now_local_timestamp();
-    let created = match state.wiki.append_inbox(&state.inbox_page, &entry_text, &ts) {
-        Ok(c) => c,
-        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    let target_page = match resolve_target_page(&state, &q.page, create_mode) {
+        Ok(p) => p,
+        Err(msg) => return (StatusCode::BAD_REQUEST, msg).into_response(),
+    };
+
+    let (created, commit_msg, response_msg) = if create_mode {
+        match state.wiki.read_page(&target_page) {
+            Ok(Some(_)) => {
+                return (StatusCode::CONFLICT, "Page already exists").into_response();
+            }
+            Ok(None) => {}
+            Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        }
+        let mut content = entry_text;
+        if !content.ends_with('\n') {
+            content.push('\n');
+        }
+        if let Err(e) = state.wiki.write_page(&target_page, &content) {
+            return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+        }
+        (
+            true,
+            format!("inbox: create ({target_page})"),
+            format!("Created {}\n", page_url(&target_page)),
+        )
+    } else {
+        let ts = timeutil::now_local_timestamp();
+        let created = match state.wiki.append_inbox(&target_page, &entry_text, &ts) {
+            Ok(c) => c,
+            Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        };
+        (
+            created,
+            format!("inbox: capture ({target_page})"),
+            format!("Captured to {}\n", page_url(&target_page)),
+        )
     };
 
     if created {
         state.index.clear();
     }
     state.index.refresh_backlinks_in_background(&state.wiki);
-    state
-        .git
-        .commit_in_background(format!("inbox: capture ({})", state.inbox_page));
+    state.git.commit_in_background(commit_msg);
 
-    let msg = format!("Captured to {}\n", page_url(&state.inbox_page));
     let mut resp = (
         StatusCode::CREATED,
         [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
-        msg,
+        response_msg,
     )
         .into_response();
 
@@ -86,6 +138,34 @@ pub async fn inbox_post(
         );
     }
     resp
+}
+
+fn resolve_target_page(
+    state: &AppState,
+    raw_page: &str,
+    create_mode: bool,
+) -> Result<String, &'static str> {
+    let trimmed = raw_page.trim();
+    if trimmed.is_empty() {
+        if create_mode {
+            return Err("Target page path is required for mode=create");
+        }
+        return Ok(state.inbox_page.clone());
+    }
+    if trimmed.eq_ignore_ascii_case("today") {
+        let date = timeutil::today_local_date();
+        let path = if state.journal_dir.is_empty() {
+            date
+        } else {
+            format!("{}/{date}", state.journal_dir)
+        };
+        return Ok(path);
+    }
+    let validated = validate_page_path(trimmed).map_err(|_| "Invalid target page path")?;
+    if create_mode && validated.is_empty() {
+        return Err("Target page path cannot be root for mode=create");
+    }
+    Ok(validated)
 }
 
 fn parse_inbox_payload(content_type: &str, raw: &str) -> Option<String> {

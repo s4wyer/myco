@@ -1614,3 +1614,91 @@ fn search_json_requires_session_and_returns_compact_hits() {
         );
     });
 }
+
+#[test]
+fn inbox_supports_target_page_today_and_create_mode() {
+    rt().block_on(async {
+        let tw = TestWiki::with_inbox_token(Some("pw"), Some("tok123"), false);
+
+        // Append to today's journal page.
+        let req_today = Request::builder()
+            .method(Method::POST)
+            .uri("/inbox?page=today")
+            .header(header::AUTHORIZATION, "Bearer tok123")
+            .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+            .body(Body::from("Daily thought"))
+            .unwrap();
+        let r_today = tw.app.clone().oneshot(req_today).await.unwrap();
+        assert_eq!(r_today.status(), StatusCode::CREATED);
+        let today_body = String::from_utf8(
+            r_today
+                .into_body()
+                .collect()
+                .await
+                .unwrap()
+                .to_bytes()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(today_body.starts_with("Captured to /journal/"), "{today_body}");
+
+        // Create a standalone page (including >64 KB content).
+        let big = format!("= Clipped Essay\n\n{}", "word ".repeat(16_000));
+        assert!(big.len() > 64 * 1024);
+        let req_create = Request::builder()
+            .method(Method::POST)
+            .uri("/inbox?page=clips/essay&mode=create")
+            .header(header::AUTHORIZATION, "Bearer tok123")
+            .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+            .body(Body::from(big.clone()))
+            .unwrap();
+        let r_create = tw.app.clone().oneshot(req_create).await.unwrap();
+        assert_eq!(r_create.status(), StatusCode::CREATED);
+        let create_body = String::from_utf8(
+            r_create
+                .into_body()
+                .collect()
+                .await
+                .unwrap()
+                .to_bytes()
+                .to_vec(),
+        )
+        .unwrap();
+        assert_eq!(create_body, "Created /clips/essay\n");
+        let on_disk = fs::read_to_string(tw.dir.join("clips/essay.myco")).unwrap();
+        assert!(on_disk.starts_with("= Clipped Essay\n\n"));
+
+        // Creating the same page again returns 409 Conflict without overwriting.
+        let req_dup = Request::builder()
+            .method(Method::POST)
+            .uri("/inbox?page=clips/essay&mode=create")
+            .header(header::AUTHORIZATION, "Bearer tok123")
+            .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+            .body(Body::from("overwrite attempt"))
+            .unwrap();
+        let r_dup = tw.app.clone().oneshot(req_dup).await.unwrap();
+        assert_eq!(r_dup.status(), StatusCode::CONFLICT);
+        assert_eq!(
+            fs::read_to_string(tw.dir.join("clips/essay.myco")).unwrap(),
+            on_disk
+        );
+
+        // Invalid paths and missing page on mode=create are rejected with 400.
+        for bad_uri in [
+            "/inbox?mode=create",
+            "/inbox?page=index&mode=create",
+            "/inbox?page=../escape&mode=create",
+            "/inbox?page=clips/a&mode=bogus",
+        ] {
+            let req = Request::builder()
+                .method(Method::POST)
+                .uri(bad_uri)
+                .header(header::AUTHORIZATION, "Bearer tok123")
+                .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+                .body(Body::from("x"))
+                .unwrap();
+            let r = tw.app.clone().oneshot(req).await.unwrap();
+            assert_eq!(r.status(), StatusCode::BAD_REQUEST, "uri={bad_uri}");
+        }
+    });
+}

@@ -289,7 +289,8 @@ impl Wiki {
         let existed = self.page_file(inbox_page).is_file();
         let mut content = match self.read_page(inbox_page)? {
             Some(existing) if !existing.trim().is_empty() => existing,
-            _ => "= Inbox\n\n".to_string(),
+            _ if inbox_page.eq_ignore_ascii_case("inbox") => "= Inbox\n\n".to_string(),
+            _ => format!("= {}\n\n", page_title(inbox_page)),
         };
         if !content.ends_with('\n') {
             content.push('\n');
