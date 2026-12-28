@@ -33,6 +33,9 @@ curl -X POST http://127.0.0.1:6926/inbox \
   --data-binary "Note to self: rewrite this wiki in C"
 ```
 
+
+For desktop browsers, [myco-extension](https://github.com/s4wyer/myco-extension) clips pages, selections, full articles, or picked elements as Mycomarkup and sends them to your inbox, today's daily note, or a new page. It also adds address-bar shortcuts for searching and jumping straight to wiki pages.
+
 For iOS, there is a ready-made [Send to myco](https://www.icloud.com/shortcuts/45266ee5a9f54e9fad0d4e2766b019a5) shortcut that works from the Share Sheet or Home Screen: open the link, tap "Add Shortcut", long-press the shortcut -> Edit -> Edit, and follow the comment at the top to fill in your wiki URL and token.
 
 ## myco vs. Mycorrhiza
