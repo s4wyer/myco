@@ -1642,9 +1642,9 @@ fn inbox_supports_target_page_today_and_create_mode() {
         .unwrap();
         assert!(today_body.starts_with("Captured to /journal/"), "{today_body}");
 
-        // Create a standalone page (including >64 KB content).
-        let big = format!("= Clipped Essay\n\n{}", "word ".repeat(16_000));
-        assert!(big.len() > 64 * 1024);
+        // Create a standalone page above Axum's 2 MB default body limit (up to 3 MB).
+        let big = format!("= Clipped Essay\n\n{}", "word ".repeat(440_000));
+        assert!(big.len() > 2 * 1024 * 1024 && big.len() < 3 * 1024 * 1024);
         let req_create = Request::builder()
             .method(Method::POST)
             .uri("/inbox?page=clips/essay&mode=create")

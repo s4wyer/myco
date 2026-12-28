@@ -28,7 +28,7 @@ pub use discovery::{
     random_get, recent_get, search_get, wanted_get,
 };
 pub use git::{HistoryQuery, SyncForm, history_global_get, history_path_get, sync_get, sync_post};
-pub use inbox::{inbox_options, inbox_post};
+pub use inbox::{MAX_CREATE_BYTES, inbox_options, inbox_post};
 pub use pages::{
     DeleteAttachmentForm, EditForm, EditQuery, MoveForm, NewPageQuery, ToggleTodoForm,
     delete_attachment_post, delete_post, edit_get, edit_post, move_path_post, new_page_get,

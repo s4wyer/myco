@@ -27,6 +27,19 @@ pub fn build_router(state: AppState) -> Router {
         .route("/_/upload/{*path}", post(handlers::upload_post))
         .layer(DefaultBodyLimit::disable());
 
+    let inbox_router = Router::new()
+        .route(
+            "/_/inbox",
+            post(handlers::inbox_post).options(handlers::inbox_options),
+        )
+        .route(
+            "/inbox",
+            get(handlers::view_inbox)
+                .post(handlers::inbox_post)
+                .options(handlers::inbox_options),
+        )
+        .layer(DefaultBodyLimit::max(handlers::MAX_CREATE_BYTES + 1));
+
     Router::new()
         .route("/_/static/style.css", get(handlers::static_css))
         .route("/_/static/app.js", get(handlers::static_js))
@@ -77,10 +90,6 @@ pub fn build_router(state: AppState) -> Router {
         .route("/_/toggle-todo", post(handlers::toggle_todo_post))
         .route("/_/toggle-todo/{*path}", post(handlers::toggle_todo_post))
         .route(
-            "/_/inbox",
-            post(handlers::inbox_post).options(handlers::inbox_options),
-        )
-        .route(
             "/_/topbar",
             get(handlers::topbar_get).post(handlers::topbar_post),
         )
@@ -99,12 +108,7 @@ pub fn build_router(state: AppState) -> Router {
             post(handlers::delete_attachment_post),
         )
         .merge(upload_router)
-        .route(
-            "/inbox",
-            get(handlers::view_inbox)
-                .post(handlers::inbox_post)
-                .options(handlers::inbox_options),
-        )
+        .merge(inbox_router)
         .route("/", get(handlers::view_root))
         .route("/{*path}", get(handlers::view_path))
         .layer(middleware::from_fn_with_state(

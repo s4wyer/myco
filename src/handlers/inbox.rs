@@ -10,8 +10,8 @@ use crate::wiki::{page_url, validate_page_path};
 
 use super::AppState;
 
-const MAX_INBOX_BYTES: usize = 64 * 1024;
-const MAX_CREATE_BYTES: usize = 1024 * 1024;
+const MAX_INBOX_BYTES: usize = 128 * 1024;
+pub const MAX_CREATE_BYTES: usize = 3 * 1024 * 1024;
 
 #[derive(Deserialize)]
 pub struct InboxQuery {
@@ -60,9 +60,9 @@ pub async fn inbox_post(
     };
     if body.len() > max_bytes {
         let msg = if create_mode {
-            "Page content too large (max 1 MB)"
+            "Page content too large (max 3 MB)"
         } else {
-            "Inbox entry too large (max 64 KB)"
+            "Inbox entry too large (max 128 KB)"
         };
         return (StatusCode::PAYLOAD_TOO_LARGE, msg).into_response();
     }
